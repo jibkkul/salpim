@@ -28,6 +28,13 @@
   .nv { background:var(--nv); }
   .cp { background:var(--cp); }
   .vid { font-size:13px; color:var(--sub); }
+  .no { display:inline-block; background:var(--navy); color:#fff; font-weight:800; font-size:13px; border-radius:8px; padding:1px 8px; margin-bottom:2px; }
+  .find { position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0 10px; }
+  .find input { width:100%; font-size:17px; padding:12px 14px; border:2px solid var(--navy); border-radius:12px; background:var(--card); color:var(--ink); }
+  @media (prefers-color-scheme: dark) { .find input { border-color:#9CC3DA; } }
+  .find p { margin:6px 2px 0; font-size:12px; color:var(--sub); }
+  .card.hit { outline:3px solid #E3A008; box-shadow:0 0 0 6px rgba(227,160,8,.3); }
+  .none { display:none; text-align:center; color:var(--sub); padding:20px 0; }
   footer { text-align:center; color:var(--sub); font-size:12px; margin-top:24px; }
   footer a { color:var(--sub); }
 </style>
@@ -40,9 +47,15 @@
     <p class="lead">살핌 영상에 나온 부모님 돌봄 상품을 최신 순으로 모았어요</p>
   </header>
   <p class="notice">이 페이지는 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다. 또한 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 가격과 옵션은 각 판매처에서 확인해 주세요.</p>
-    <article class="card" id="desoom_carbon_mat">
+  <div class="find">
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="영상 속 상품 번호나 이름 (예: 001)" aria-label="상품 번호나 이름으로 찾기">
+    <p>영상 끝에 나온 번호를 넣으면 그 상품으로 바로 가요</p>
+  </div>
+  <p class="none" id="none">맞는 상품이 없어요. 번호를 다시 확인해 주세요</p>
+    <article class="card" id="001" data-k="001 뜨숨 1인용 탄소매트 부모님 전기매트, 저온화상 걱정 없이 따뜻해지는 속도가 빠르고 온기가 고르게 퍼집니다. 보관 가방이 있어 여행 갈 때도 좋아요.">
       <img src="img/desoom_carbon_mat.jpg" alt="뜨숨 1인용 탄소매트" loading="lazy" width="400" height="400">
       <div class="body">
+        <span class="no">번호 001</span>
         <p class="prob">부모님 전기매트, 저온화상 걱정 없이</p>
         <h2>뜨숨 1인용 탄소매트</h2>
         <p class="why">따뜻해지는 속도가 빠르고 온기가 고르게 퍼집니다. 보관 가방이 있어 여행 갈 때도 좋아요.</p>
@@ -55,5 +68,23 @@
     </article>
   <footer>살핌 · <a href="https://blog.naver.com/ehyun_mom1004" target="_blank" rel="noopener">네이버 블로그 살핌</a></footer>
 </main>
+<script>
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.card')), q=document.getElementById('q'), none=document.getElementById('none');
+  function norm(s){ return (s||'').toLowerCase().replace(/^#/,'').replace(/번호|번|\s/g,''); }
+  function byNo(s){ if(!/^\d+$/.test(s)) return null; return document.getElementById(s) || document.getElementById(('000'+s).slice(-3)); }
+  function run(raw){
+    var s=norm(raw); cards.forEach(function(x){ x.classList.remove('hit'); x.style.display=''; }); none.style.display='none';
+    if(!s) return;
+    var c=byNo(s); if(c){ c.classList.add('hit'); c.scrollIntoView({behavior:'smooth', block:'center'}); return; }
+    var n=0; cards.forEach(function(x){ var ok=x.getAttribute('data-k').replace(/\s/g,'').indexOf(s)>=0; x.style.display=ok?'':'none'; if(ok) n++; });
+    none.style.display=n?'none':'block';
+  }
+  q.addEventListener('input', function(){ run(q.value); });
+  q.addEventListener('keydown', function(ev){ if(ev.key==='Enter'){ q.blur(); run(q.value); } });
+  function hash(){ var h=decodeURIComponent(location.hash||''); if(h.length>1){ q.value=norm(h); run(h); } }
+  window.addEventListener('hashchange', hash); hash();
+})();
+</script>
 </body>
 </html>
